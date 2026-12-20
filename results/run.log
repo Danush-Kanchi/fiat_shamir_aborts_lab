@@ -1,0 +1,13 @@
+Reference mode 2; N=256 q=8380417 K=4 L=4 ETA=2 TAU=39 BETA=78 GAMMA1=131072 GAMMA2=95232 OMEGA=80 D=13
+Public key: 1312 bytes; secret key: 2560 bytes; signature: 2420 bytes
+Completed key 1/10
+Completed key 2/10
+Completed key 3/10
+Completed key 4/10
+Completed key 5/10
+Completed key 6/10
+Completed key 7/10
+Completed key 8/10
+Completed key 9/10
+Completed key 10/10
+Pristine/instrumented signature bytes matched in 20/20 validation cases.

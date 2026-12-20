@@ -1,0 +1,62 @@
+--- vendor/ref/sign.c
++++ build/sign_instrumented.c
+@@ -7,6 +7,7 @@
+ #include "randombytes.h"
+ #include "symmetric.h"
+ #include "fips202.h"
++#include "stats.h"
+ 
+ /*************************************************
+ * Name:        crypto_sign_keypair
+@@ -129,7 +130,9 @@
+   polyveck_ntt(&s2);
+   polyveck_ntt(&t0);
+ 
++  lab_stats = (struct lab_counts){0};
+ rej:
++  ++lab_stats.attempts;
+   /* Sample intermediate vector y */
+   polyvecl_uniform_gamma1(&y, rhoprime, nonce++);
+ 
+@@ -158,8 +161,10 @@
+   polyvecl_invntt_tomont(&z);
+   polyvecl_add(&z, &z, &y);
+   polyvecl_reduce(&z);
+-  if(polyvecl_chknorm(&z, GAMMA1 - BETA))
++  if(polyvecl_chknorm(&z, GAMMA1 - BETA)) {
++    ++lab_stats.reject_z;
+     goto rej;
++  }
+ 
+   /* Check that subtracting cs2 does not change high bits of w and low bits
+    * do not reveal secret information */
+@@ -167,20 +172,26 @@
+   polyveck_invntt_tomont(&h);
+   polyveck_sub(&w0, &w0, &h);
+   polyveck_reduce(&w0);
+-  if(polyveck_chknorm(&w0, GAMMA2 - BETA))
++  if(polyveck_chknorm(&w0, GAMMA2 - BETA)) {
++    ++lab_stats.reject_lowbits;
+     goto rej;
++  }
+ 
+   /* Compute hints for w1 */
+   polyveck_pointwise_poly_montgomery(&h, &cp, &t0);
+   polyveck_invntt_tomont(&h);
+   polyveck_reduce(&h);
+-  if(polyveck_chknorm(&h, GAMMA2))
++  if(polyveck_chknorm(&h, GAMMA2)) {
++    ++lab_stats.reject_ct0;
+     goto rej;
++  }
+ 
+   polyveck_add(&w0, &w0, &h);
+   n = polyveck_make_hint(&h, &w0, &w1);
+-  if(n > OMEGA)
++  if(n > OMEGA) {
++    ++lab_stats.reject_hint;
+     goto rej;
++  }
+ 
+   /* Write signature */
+   pack_sig(sig, sig, &z, &h);

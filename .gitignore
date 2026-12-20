@@ -1,0 +1,8 @@
+.venv/
+.refact/
+__pycache__/
+*.py[cod]
+.DS_Store
+/build/
+/smoke_results/
+.env
